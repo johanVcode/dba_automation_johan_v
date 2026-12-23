@@ -15,4 +15,4 @@ mkdir -p "$report_folder"
 # Find real errors: ERROR must come right after the time,
 # so lines with other log levels (INFO, WARNING) are skipped
 grep -E '^[0-9-]+ [0-9:]+ ERROR ' "$log_file" \
-    >> "$report_file"
+    > "$report_file"
