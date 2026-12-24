@@ -34,6 +34,25 @@ fi
 # else the script runs first before the folder exist
 mkdir -p "$report_folder"
 
+
+# here i gotta be totally honest, this was a suggestion by the LLM
+# because he found a silent bug, i kinda understand why we need to
+# have this, for chmod 640 this isnt a problem, but when someone
+# with no permission runs it with chmod 440 it would silently fail
+# if we dont make the silent bug out loud, the chmod 440 reader 
+# will think that there is no issue when there is, that in production
+# can be fatal, when we do have errors that needs to be handled
+# depending on severity
+# i cant take credit for this because this was way out of my scope
+# but thx to the LLM i have some grasp to it, adding it but this is 
+# not my code block, because if it was me i would just run the script
+# over and over until i get the right output, this is a lack of experiance
+# it does not mean i cant get there and find answers.
+if ! echo -n >> "$report_file"; then
+    echo "ERROR: cant write $report_file" >&2
+    exit 2
+fi
+
 # Find real errors: ERROR must come right after the time,
 # so lines with other log levels (INFO, WARNING) are skipped
 
