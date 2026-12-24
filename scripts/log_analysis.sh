@@ -13,6 +13,16 @@ log_file=logs/database.log
 report_folder="reports"
 report_file="$report_folder/error_report.txt"
 
+# Check the log first, so a missing log doesn't empty the old report
+# here i forgot about the if [  ] then statments, and was suggested by Claude
+# to add a so called checking condition, so when we do grep it checks
+# first instead of checking at the same time while grepping
+# used if [ ] before in dlorg_johan_v, but checking first is new for me
+if [ ! -r "$log_file" ]; then
+    echo "ERROR: cannot read $log_file" >&2
+    exit 1
+fi
+
 # Folder creation needs to come before the grep
 # else the script runs first before the folder exist
 mkdir -p "$report_folder"
@@ -35,5 +45,5 @@ if find_errors; then
     echo "OK: error report created!"
 else
     echo "ERROR: error report not created!" >&2
-    exit 1
+    exit 2
 fi
