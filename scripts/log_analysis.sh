@@ -41,8 +41,13 @@ grep -E '^[0-9-]+ [0-9:]+ ERROR ' "$log_file" \
 # if checks whether grep succeeded and picks the message.
 # New to me: >&2 sends the error message to stderr
 # instead of normal output (LLM-suggested the >&2)
-if find_errors; then
+find_errors
+result=$?
+
+if [  "$result" -eq 0  ]; then
     echo "OK: error report created!"
+elif [  "$result" -eq 1  ]; then
+    echo "OK: no errors found!"
 else
     echo "ERROR: error report not created!" >&2
     exit 2
