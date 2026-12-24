@@ -8,8 +8,15 @@ set -u
 #   1 = stdout  normal output (echo uses this by default)
 #   2 = stderr  error messages, sent there with >&2
 
-# variables
-log_file=logs/database.log
+# Which log to check
+# $1 is what i type after the script name when i run it, and log_file saves it.
+# So i dont have to edit the script every time i want to check another log.
+# :- is the backup: if i type nothing it uses logs/database.log,
+# so the script doesnt break.
+# New to me, LLM-suggested. Took me a while to get it
+log_file="${1:-logs/database.log}"
+
+# variables (i know by heart)
 report_folder="reports"
 report_file="$report_folder/error_report.txt"
 
