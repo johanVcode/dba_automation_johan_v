@@ -92,9 +92,14 @@ ERROR: no backup was made
 | Limit | Why it matters | In production I would |
 |---|---|---|
 | Doesn't check if a value makes sense | a typo like `100+` is saved and says SUCCESS, but a real database might not start | allow only valid values for each key |
+| A value with a pipe in it isn't saved | `sed` uses pipes itself, so one extra makes it flip out | stop that character before the change |
 | Two changes in the same second share a backup name | the first backup is overwritten | make every name unique |
 | Old backups are never deleted | the folder keeps growing | delete them after a set time |
 | All keys are listed at once | too long with hundreds of keys | add a search |
+
+**The pipe limit:** `sed` needs three of them, `s|find|replace|`: a start, a replacement and an end. If I type
+`200|a` by mistake, there are four, and `sed` doesn't know where the value ends. The script says ERROR, shows
+where the backup is, and the config isn't changed.
 
 ## Repo structure
 

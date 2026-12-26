@@ -65,7 +65,8 @@ grep -E '^[0-9-]+ [0-9:]+ ERROR ' "$log_file" \
 # Run the function
 # A function gives the grep a name, so I can call it
 # instead of writing the whole line again
-# if checks whether grep succeeded and picks the message.
+# grep gives a number, and I save it in result: 0 = errors found, 1 = no errors
+# found, 2 = something broke. The if looks at that number and picks the message
 # New to me: >&2 sends the error message to stderr
 # instead of normal output (LLM-suggested the >&2)
 find_errors

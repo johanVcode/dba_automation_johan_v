@@ -23,9 +23,16 @@ new_value="${2:-}" # the new value, typed second
 ## Values the script works out by itself
 timestamp="$(date +%Y%m%d-%H%M%S)" # date and time of this run
 backup_file="${backup_path}/${timestamp}_database.conf.bak" # the timestamp in the name keeps old backups from being overwritten
+
+# An insurance: if the config file is missing or can't be read, it says so and exits
+# It has to be before lines, because lines is the first one that reads the file
+if [ ! -r "$config_file" ]; then
+    echo "ERROR: cannot read $config_file" >&2
+    exit 1
+fi
+
 lines="$(grep "^${setting}=" "$config_file")" # finds the whole line, key and value
 value="${lines##*=}" # removes the key and keeps the value
-
 
 # List keys
 # Shows all the keys when nothing is typed, so nobody has to open the config file
@@ -83,18 +90,23 @@ if ! mkdir -p "$backup_path"; then
     exit 1
 fi 
 
-# timestamped backup
-# backup file is created, -f = reguler file (not a directory or device file)
-# -r file has read permission (for the user running the test)
-# silent bug pointed out by LLM, this one i missed myself
-# i would have never found it myself, NEVER! so i wanna point this out
-# so the reason being is that we need to cp a file, but here
-# we make a second statement so we dont get a silent bug
-# so we do a reverse statement basically where we ask 
-# if you cant cp the config_file to backup_file then exit
-# or else it will just make the changes and not add a copy at all
-# i dont quite understand it 100% why it wouldnt make a copy in backups folder. 
-# and this is because of a lack of experiance
+# Timestamped backup
+# A backup file is created. -f = regular file (not a directory or device file),
+# -r = the file has read permission (for the user running the test)
+#
+# Silent bug pointed out by the LLM, I missed this one myself.
+# I would NEVER have found it myself, so I want to point it out.
+# The script needs to cp the config file, but nothing checked if the copy worked.
+# If it failed, the script would just make the change without any backup at all.
+#
+# So I added a second if statement inside the first one, with a ! in front of cp.
+# The cheat sheet for Bash test operators says that ! reverses the sense of the test,
+# so it becomes "can I NOT copy?" If that's true, it exits.
+# Without the ! it would be "can I copy?", and if the copy failed, it would silently continue.
+# It took me a while to understand, but thanks to the cheat sheet it became easier.
+#
+# I tested it with chmod 500 on the backups folder: cp isn't allowed to write there,
+# so it fails, and the script stops before anything changes.
 if [  -f $config_file  ] && [  -r $config_file  ]; then
     if ! cp "$config_file" "$backup_file"; then
         echo "ERROR: no backup was made" >&2
@@ -121,11 +133,13 @@ saved_value="${saved_line##*=}"
 
 # Confirmation: does saved_value match new_value?
 # If they match, the change is really in the file and it says SUCCESS
-# If not, it fails with an error
+# If not, it fails with an error and shows where the backup is.
+# This can happen if the new value has a pipe in it: sed uses pipes to know where the
+# start, the replacement and the end are, so one extra makes it flip out
 if [  "$saved_value" = "$new_value"  ];then
     echo "SUCCESS: new value has been added"
 else
-    echo "ERROR: nothing changed" >&2
+    echo "ERROR: wrong value, check $backup_file" >&2
     exit 1
 fi
 
