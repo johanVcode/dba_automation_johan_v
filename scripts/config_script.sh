@@ -38,8 +38,8 @@ if [  "$#" -eq 0  ];then
     echo "List of keys:"
     echo
     grep '.*=' "$config_file" | cut -d= -f1
-    echo
     echo "To see value: bash scripts/config_script.sh <keys>"
+    echo
     echo "EXAMPLE: bash scripts/config_script.sh database_name"
     echo
     exit 0
@@ -48,9 +48,7 @@ fi
 # Banana test: stops if the key doesn't exist
 # If you type a wrong key, the script should say so instead of continuing
 if [  -z "$lines"  ];then
-    echo
     echo "ERROR: no $setting" >&2
-    echo
     exit 1
 fi
 
@@ -59,12 +57,12 @@ fi
 # so you don't have to remember the command or open the config file
 # More beginner friendly AND less prone to human error, win win
 if [  "$#" -eq 1 ];then
-    echo
     echo "$lines"
     echo
     echo "To change the value: bash scripts/config_script.sh <key> <new value>"
+    echo
     echo "EXAMPLE: bash scripts/config_script.sh database_name cooler_company"
-    echo 
+    echo
     exit 0
 fi
 
@@ -73,9 +71,7 @@ fi
 # If it is, it says so and exits normally: no backup, no change
 # This makes the script idempotent: running it twice changes nothing the second time
 if [  "$value" = "$new_value"  ];then
-    echo
     echo "INFO: value is the same, nothing changed"
-    echo
     exit 0
 fi 
 
@@ -84,9 +80,7 @@ fi
 # with a simple error if it cant create it, idk why i added the error
 # but my philosphy tells me to do so just in case.
 if ! mkdir -p "$backup_path"; then
-    echo
     echo "ERROR: cannot create path: $backup_path" >&2
-    echo
     exit 1
 fi 
 
@@ -104,15 +98,11 @@ fi
 # and this is because of a lack of experiance
 if [  -f $config_file  ] && [  -r $config_file  ]; then
     if ! cp "$config_file" "$backup_file"; then
-        echo
         echo "ERROR: no backup was made" >&2
-        echo
         exit 1
     fi
 else
-    echo
     echo "ERROR: cannot read $config_file, no copy was made" >&2
-    echo
     exit 1
 fi
 
@@ -134,13 +124,9 @@ saved_value="${saved_line##*=}"
 # If they match, the change is really in the file and it says SUCCESS
 # If not, it fails with an error
 if [  "$saved_value" = "$new_value"  ];then
-    echo
     echo "SUCCESS: new value has been added"
-    echo
 else
-    echo
     echo "ERROR: nothing changed" >&2
-    echo
     exit 1
 fi
 
