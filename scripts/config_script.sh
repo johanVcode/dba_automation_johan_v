@@ -15,14 +15,17 @@ timestamp="$(date +%Y%m%d-%H%M%S)"
 backup_file="${backup_path}/${timestamp}_database.conf.bak"
 
 
-# Making the folder, idempotent
-mkdir -p 
+# Creates folder
+if ! mkdir -p "$backup_path"; then
+    echo "ERROR: cannot create path: $backup_path "
+    exit 1
+fi 
 
-# backup
+# timestamped backup
 if [  -f $config_file  ] && [  -r $config_file  ]; then
      cp "$config_file" "$backup_file"
 else
-    exit 1
+    exit 2
 fi
 
 # test
