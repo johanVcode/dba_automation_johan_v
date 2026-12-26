@@ -30,14 +30,21 @@ if [  "$#" -eq 0  ];then
 fi
 
 # List values with keys
-if [  "$#"  ];then
+if [  "$#" -eq 1 ];then
     echo
-    grep "$value" "$config_file"
-    echo 
-    echo "To change value: bash scripts/config_script.sh <value>"
+    echo "$lines"
+    echo
+    echo "To change the value: bash scripts/config_script.sh <new value>"
     echo "EXAMPLE: bash scripts/config_script.sh database_name cooler_company"
+    echo
+    echo 
     exit 2
 fi
+
+# New changes
+saved_value="$(grep "^${setting}=" "$config_file")"
+saved_line="${saved_value##*=}"
+echo "$saved_line"
 
 # Creates folder
 if ! mkdir -p "$backup_path"; then
