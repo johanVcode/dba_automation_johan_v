@@ -84,17 +84,35 @@ fi
 # with a simple error if it cant create it, idk why i added the error
 # but my philosphy tells me to do so just in case.
 if ! mkdir -p "$backup_path"; then
+    echo
     echo "ERROR: cannot create path: $backup_path" >&2
+    echo
     exit 1
 fi 
 
 # timestamped backup
 # backup file is created, -f = reguler file (not a directory or device file)
 # -r file has read permission (for the user running the test)
+# silent bug pointed out by LLM, this one i missed myself
+# i would have never found it myself, NEVER! so i wanna point this out
+# so the reason being is that we need to cp a file, but here
+# we make a second statement so we dont get a silent bug
+# so we do a reverse statement basically where we ask 
+# if you cant cp the config_file to backup_file then exit
+# or else it will just make the changes and not add a copy at all
+# i dont quite understand it 100% why it wouldnt make a copy in backups folder. 
+# and this is because of a lack of experiance
 if [  -f $config_file  ] && [  -r $config_file  ]; then
-     cp "$config_file" "$backup_file"
+    if ! cp "$config_file" "$backup_file"; then
+        echo
+        echo "ERROR: no backup was made" >&2
+        echo
+        exit 1
+    fi
 else
+    echo
     echo "ERROR: cannot read $config_file, no copy was made" >&2
+    echo
     exit 1
 fi
 
