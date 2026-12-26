@@ -53,6 +53,17 @@ The backups are saved in `config/backups/` with date and time in the name.
 
 ## Highlights
 
+**What if the value is typed wrong?** I kept thinking about typos. If I type `max_connections 100+`, the script
+saves it and says SUCCESS, because it doesn't check if a value makes sense. I left this limit in, because right
+now I don't know how to solve it, and that's down to lack of experience.
+
+Most of what I know about config files comes from old games like Quake and Counter-Strike 1.6, with their `.cfg`
+files. You type `sv_gravity 800`: a name and a value, the same idea as here. This is a limit I want to solve
+myself, without AI, because it's going to be a fun one to test!
+
+**Why I test for mistakes.** A good engineer assumes that mistakes can happen. I can't find them all myself,
+and that's why you work in a team.
+
 **Idempotent.** If the value is already right, nothing changes and no new backup is made:
 
 ```
@@ -80,8 +91,7 @@ ERROR: no backup was made
 
 | Limit | Why it matters | In production I would |
 |---|---|---|
-| Doesn't check if a value makes sense | `max_connections banana` is accepted | allow only valid values for each key |
-| Values with `\|` or `&` don't work | they mean something special to `sed` | use Ansible or a tool made for config files |
+| Doesn't check if a value makes sense | a typo like `100+` is saved and says SUCCESS, but a real database might not start | allow only valid values for each key |
 | Two changes in the same second share a backup name | the first backup is overwritten | make every name unique |
 | Old backups are never deleted | the folder keeps growing | delete them after a set time |
 | All keys are listed at once | too long with hundreds of keys | add a search |
@@ -106,6 +116,11 @@ LLM-assisted (Claude), reviewed by me.
 - **How I verified it:** I ran the scripts over and over and tested what happens when things go wrong.
 - **Why not Copilot:** I want to learn the syntax by repetition, and be able to explain it in my own words.
 
-I tested `grep` patterns myself until one listed the keys:
+I tested `grep` patterns myself until one listed the keys as an example of how I work:
 
 ![Testing grep patterns](images/03-grep-list-keys.png)
+
+## Quote
+
+> "I don't claim to know everything there is about nuclear engineering, but I can certainly share some knowledge."
+> — Tyler Folse, nuclear engineer
