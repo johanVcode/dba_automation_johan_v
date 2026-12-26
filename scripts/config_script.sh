@@ -38,8 +38,8 @@ if [  "$#" -eq 0  ];then
     echo "List of keys:"
     echo
     grep '.*=' "$config_file" | cut -d= -f1
-    echo "To see value: bash scripts/config_script.sh <keys>"
     echo
+    echo "To see value: bash scripts/config_script.sh <keys>"
     echo "EXAMPLE: bash scripts/config_script.sh database_name"
     echo
     exit 0
