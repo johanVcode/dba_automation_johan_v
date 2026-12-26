@@ -1,0 +1,15 @@
+# dba_automation_johan_v, assignment 1.3: localhost machine
+# check: ansible-playbook ./ansible/playbook.yaml --check --diff
+
+- name: oracle-dba (dba_automation_johan_v)
+  hosts: localhost
+  connection: local
+
+  vars:
+    backup_directory: "{{ playbook_directory }}/../backups"
+
+  tasks:
+    - name: backup folder created 
+      ansible.builtin.file:             # mkdir, chmod, chown and rm. 
+        path: "{{ backup_directory }}"  # which folder
+        state: directory 
