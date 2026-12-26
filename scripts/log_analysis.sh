@@ -34,7 +34,6 @@ fi
 # else the script runs first before the folder exist
 mkdir -p "$report_folder"
 
-
 # here i gotta be totally honest, this was a suggestion by the LLM
 # because he found a silent bug, i kinda understand why we need to
 # have this, for chmod 640 this isnt a problem, but when someone
