@@ -26,6 +26,12 @@ if [  "$#" -eq 0  ];then
     echo "To see value: bash scripts/config_script.sh <keys>"
     echo "EXAMPLE: bash scripts/config_script.sh database_name"
     echo
+    exit 0
+fi
+
+# Banana test for failure
+if [  -z "$lines"  ];then
+    echo "ERROR: no $setting" >&2
     exit 1
 fi
 
@@ -38,27 +44,33 @@ if [  "$#" -eq 1 ];then
     echo "EXAMPLE: bash scripts/config_script.sh database_name cooler_company"
     echo
     echo 
-    exit 2
+    exit 0
 fi
-
-# New changes
-saved_value="$(grep "^${setting}=" "$config_file")"
-saved_line="${saved_value##*=}"
-echo "$saved_line"
 
 # Creates folder
 if ! mkdir -p "$backup_path"; then
-    echo "ERROR: cannot create path: $backup_path "
-    exit 3
+    echo "ERROR: cannot create path: $backup_path" >&2
+    exit 1
 fi 
 
 # timestamped backup
 if [  -f $config_file  ] && [  -r $config_file  ]; then
      cp "$config_file" "$backup_file"
 else
-    exit 4
+    echo "ERROR: cannot read $config_file, no copy was made" >&2
+    exit 1
 fi
 
-# test
-echo "change $setting to $new_value in $config_file path: $backup_path"
+sed -i "s|^$setting=.*|$setting=$new_value|" "$config_file"
+
+# Read the file again
+saved_line="$(grep "^${setting}=" "$config_file")"
+saved_value="${saved_line##*=}"
+
+if [  "$saved_value" = "$new_value"  ];then
+    echo "SUCCESS: new value has been added"
+else
+    echo "ERROR: nothing changed" >&2
+    exit 1
+fi
 
