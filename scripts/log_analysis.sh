@@ -54,7 +54,9 @@ fi
 
 # Find real errors: ERROR must come right after the time,
 # so lines with other log levels (INFO, WARNING) are skipped
-
+# The date and time part of the regex is from my teacher. I wanted to use it
+# but didn't know how, so the LLM helped me with the rest:
+# ^ = start of the line, then date, time and ERROR
 function find_errors {
 grep -E '^[0-9-]+ [0-9:]+ ERROR ' "$log_file" \
     > "$report_file"

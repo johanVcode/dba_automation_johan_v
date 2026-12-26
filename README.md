@@ -7,46 +7,105 @@
 
 | Task | What | Status |
 |---|---|---|
-| 1.1 | Bash: log analysis → report file | ⏳ |
-| 1.2 | Bash: change a config value | ⏳ |
+| 1.1 | Bash: log analysis → report file | ✅ |
+| 1.2 | Bash: change a config value | ✅ |
 | 1.3 | Ansible: directory, config file, permissions | ⏳ |
 | 1.4 | Git: small commits + this README | ⏳ |
 | 1.5 | GenAI as support (see LLM usage) | ⏳ |
-| 3.1 | VG: preconditions, error handling, arguments, idempotent | ⏳ |
+| 3.1 | VG: preconditions, error handling, arguments, idempotent | ⏳ Bash almost done, Ansible left |
 
 ## Quick start
 
-**Needs:** Linux with Bash, `ansible-core` (tested on Oracle Linux 10).
+**Needs:** Linux with Bash (tested on Oracle Linux 10). No sudo needed.
 
 ```bash
 git clone https://github.com/johanVcode/dba_automation_johan_v.git
 cd dba_automation_johan_v
 ```
 
+Run everything from this folder, the scripts look for their files from here.
+
 ## Usage
 
-_[TODO: one block per script/playbook: command, what it does, example output]_
+### 1.1 Log analysis
+
+Finds the real errors in a log and saves them in `reports/error_report.txt`.
+
+```bash
+bash scripts/log_analysis.sh                # uses logs/database.log
+bash scripts/log_analysis.sh <other log>    # checks another log
+```
+
+![Normal run, a log without errors, and a missing log](images/02-log-analysis-tests.png)
+
+### 1.2 Change a config value
+
+You don't have to open the config file or remember any keys. The script shows you the way,
+which makes it more beginner friendly and less prone to human error.
+
+| You type | It does |
+|---|---|
+| `bash scripts/config_script.sh` | lists all the keys |
+| `bash scripts/config_script.sh max_connections` | shows the value |
+| `bash scripts/config_script.sh max_connections 200` | makes a backup, changes the value and checks it |
+
+The backups are saved in `config/backups/` with date and time in the name.
 
 ## Highlights
 
-_[TODO: 2–3 things worth showing, with screenshots]_
+**Idempotent.** If the value is already right, nothing changes and no new backup is made:
+
+```
+$ bash scripts/config_script.sh max_connections 200
+SUCCESS: new value has been added
+$ bash scripts/config_script.sh max_connections 200
+INFO: value is the same, nothing changed
+```
+
+**No backup, no change.** I locked the backup folder with `chmod 500` to test it.
+The script stopped, and the value was still 100:
+
+```
+$ bash scripts/config_script.sh max_connections 300
+cp: cannot create regular file './config/backups/...': Permission denied
+ERROR: no backup was made
+```
+
+**A silent bug in the log script.** When the report was locked, it used to say
+`OK: no errors found!`. Now it says what's wrong:
+
+![The silent bug, fixed](images/01-silent-bug-fixed.png)
 
 ## Limits
 
 | Limit | Why it matters | In production I would |
 |---|---|---|
-| _[TODO]_ | | |
+| Doesn't check if a value makes sense | `max_connections banana` is accepted | allow only valid values for each key |
+| Values with `\|` or `&` don't work | they mean something special to `sed` | use Ansible or a tool made for config files |
+| Two changes in the same second share a backup name | the first backup is overwritten | make every name unique |
+| Old backups are never deleted | the folder keeps growing | delete them after a set time |
+| All keys are listed at once | too long with hundreds of keys | add a search |
 
 ## Repo structure
 
 ```
-├── README.md      ← you are here
-├── scripts/       ← Bash scripts
-├── ansible/       ← playbook + variables
-├── reflections.md ← lessons, trade-offs, decisions
-└── images/        ← screenshots
+├── README.md    ← you are here
+├── config/      ← the simulated database config
+├── images/      ← screenshots
+├── logs/        ← the simulated database log
+└── scripts/     ← Bash scripts
 ```
 
 ## LLM usage
 
-_[TODO: which tool, for what, how I verified it. Label: "LLM-assisted, reviewed by me"]_
+LLM-assisted (Claude), reviewed by me.
+
+- **Mine:** the design of the config script (list → value → change), the output and the timestamped backups.
+- **From the LLM:** some of the syntax (`sed`, `cut`, `$#`, `-z`), parts of the regex and finding the
+  silent bugs. It also helped with the language and drafted this README from my notes.
+- **How I verified it:** I ran the scripts over and over and tested what happens when things go wrong.
+- **Why not Copilot:** I want to learn the syntax by repetition, and be able to explain it in my own words.
+
+I tested `grep` patterns myself until one listed the keys:
+
+![Testing grep patterns](images/03-grep-list-keys.png)

@@ -75,7 +75,6 @@ if [  "$value" = "$new_value"  ];then
     exit 0
 fi 
 
-
 # Creates folder
 # with a simple error if it cant create it, idk why i added the error
 # but my philosphy tells me to do so just in case.
