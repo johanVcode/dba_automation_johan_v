@@ -9,10 +9,10 @@ config_file="$config_folder/database.conf"
 backup_path="$config_folder/backups"
 
 ## values
-setting="${1:-}"
-new_value="${2:-}"
-timestamp="$(date +%Y%m%d-%H%M%S)"
-backup_file="${backup_path}/${timestamp}_database.conf.bak"
+setting="${1:-}" #setting made when we type it
+new_value="${2:-}" #value made when we type it
+timestamp="$(date +%Y%m%d-%H%M%S)" #timestamp
+backup_file="${backup_path}/${timestamp}_database.conf.bak" #timestamp the backup file, so we dont lose the previous settings
 lines="$(grep "^${setting}=" "$config_file")" #finds the whole line, key and value
 value="${lines##*=}" #keeps the value but removes the key
 
@@ -31,7 +31,9 @@ fi
 
 # Banana test for failure
 if [  -z "$lines"  ];then
+    echo
     echo "ERROR: no $setting" >&2
+    echo
     exit 1
 fi
 
@@ -42,7 +44,6 @@ if [  "$#" -eq 1 ];then
     echo
     echo "To change the value: bash scripts/config_script.sh <new value>"
     echo "EXAMPLE: bash scripts/config_script.sh database_name cooler_company"
-    echo
     echo 
     exit 0
 fi
@@ -68,9 +69,13 @@ saved_line="$(grep "^${setting}=" "$config_file")"
 saved_value="${saved_line##*=}"
 
 if [  "$saved_value" = "$new_value"  ];then
+    echo
     echo "SUCCESS: new value has been added"
+    echo
 else
+    echo
     echo "ERROR: nothing changed" >&2
+    echo
     exit 1
 fi
 
